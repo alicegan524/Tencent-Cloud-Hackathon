@@ -197,17 +197,17 @@ textarea.dcmt:focus{border-color:var(--ac)}
       <div class="card mt12">
         <div class="sct" style="margin:0 0 12px">AI Agent Orchestration</div>
         <div class="fx aic" style="gap:8px;flex-wrap:wrap">
-        <div class="bdg b-bl">Capability Analysis Agent</div>
-        <span style="color:var(--mu)">→</span>
-        <div class="bdg b-bl">Priority Agent</div>
-        <span style="color:var(--mu)">→</span>
-        <div class="bdg b-bl">Planning Agent</div>
-        <span style="color:var(--mu)">→</span>
-        <div class="bdg b-am">Human CCO</div>
-        <span style="color:var(--mu)">→</span>
-        <div class="bdg b-gn">Execution Agent</div>
+          <div class="bdg b-bl">Capability Analysis Agent</div>
+          <span style="color:var(--mu)">→</span>
+          <div class="bdg b-bl">Priority Agent</div>
+          <span style="color:var(--mu)">→</span>
+          <div class="bdg b-bl">Planning Agent</div>
+          <span style="color:var(--mu)">→</span>
+          <div class="bdg b-am">Human CCO</div>
+          <span style="color:var(--mu)">→</span>
+          <div class="bdg b-gn">Execution Agent</div>
         </div>
-    </div>
+      </div>
    </div>
 
     <!-- CAPABILITY GAPS -->
@@ -984,7 +984,7 @@ function decide(action){
     'workflow',
     'AI Planning Agent',
     'replanning',
-    Re-planning ${plan.label} based on CCO feedback${cmt?' — "'+cmt+'"':''},
+    'Re-planning ${plan.label} based on CCO feedback${cmt?' — "'+cmt+'"':''}',
     'High'
   );
 
@@ -992,14 +992,14 @@ function decide(action){
     if(s5){
       s5.st='completed';
       s5.done=new Date().toLocaleDateString('en-GB',{month:'short',day:'numeric'});
-      s5.info=${plan.label} revised by AI Planning Agent. Revised plan returned to CCO for review.;
+      s5.info='${plan.label} revised by AI Planning Agent. Revised plan returned to CCO for review.';
     }
 
     if(s6){
       s6.st='active';
     }
 
-    toast(🤖 ${plan.label} revised — returned to Human Review,4000);
+    toast('🤖 ${plan.label} revised — returned to Human Review',4000);
     renderAll();
   },1200);
 }
