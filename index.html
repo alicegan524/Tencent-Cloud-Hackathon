@@ -194,7 +194,21 @@ textarea.dcmt:focus{border-color:var(--ac)}
         <div class="card"><div class="fx jb aic mb10"><div class="sct" style="margin:0">Selected Plan</div><button class="btn bo bsm" onclick="nav('budget')">Choose Plan →</button></div><div id="d-rc"></div></div>
         <div class="card"><div class="fx jb aic mb10"><div class="sct" style="margin:0">Decision Status</div><button class="btn bo bsm" onclick="nav('decisions')">Review →</button></div><div id="d-dc"></div></div>
       </div>
+      <div class="card mt12">
+        <div class="sct" style="margin:0 0 12px">AI Agent Orchestration</div>
+        <div class="fx aic" style="gap:8px;flex-wrap:wrap">
+        <div class="bdg b-bl">Capability Analysis Agent</div>
+        <span style="color:var(--mu)">→</span>
+        <div class="bdg b-bl">Priority Agent</div>
+        <span style="color:var(--mu)">→</span>
+        <div class="bdg b-bl">Planning Agent</div>
+        <span style="color:var(--mu)">→</span>
+        <div class="bdg b-am">Human CCO</div>
+        <span style="color:var(--mu)">→</span>
+        <div class="bdg b-gn">Execution Agent</div>
+        </div>
     </div>
+   </div>
 
     <!-- CAPABILITY GAPS -->
     <div class="pg" id="p-gaps">
@@ -942,12 +956,53 @@ function decide(action){
   const cmt=$('dc-cmt').value.trim();const plan=S.budget.plan;
   S.dec={status:action,act:action,cmt,time:new Date().toLocaleTimeString('en-GB'),by:'Alice (CCO)'};
   const s6=S.wf.steps.find(s=>s.id===6);
-  if(s6){s6.st=action==='approved'?'completed':action==='rejected'?'rejected':'completed';s6.done=new Date().toLocaleDateString('en-GB',{month:'short',day:'numeric'});}
+  if(s6&&action!=='modified'){
+  s6.st=action==='approved'?'completed':'rejected';
+  s6.done=new Date().toLocaleDateString('en-GB',{month:'short',day:'numeric'});
+  }
   if(action==='approved'){
     const s7=S.wf.steps.find(s=>s.id===7);if(s7&&s7.st==='pending')s7.st='active';
     /* Step 5 info updated with the selected plan */
     const s5=S.wf.steps.find(s=>s.id===5);if(s5)s5.info=`${plan.label} approved. ${ff(plan.cost)} allocated. Training execution to commence.`;
   }
+  if(action==='modified'){
+  const s5=S.wf.steps.find(s=>s.id===5);
+  const s6=S.wf.steps.find(s=>s.id===6);
+
+  if(s5){
+    s5.st='active';
+    s5.info='AI Planning Agent is revising the selected plan based on CCO feedback.';
+    s5.done='';
+  }
+
+  if(s6){
+    s6.st='pending';
+    s6.done='';
+  }
+
+  addA(
+    'workflow',
+    'AI Planning Agent',
+    'replanning',
+    Re-planning ${plan.label} based on CCO feedback${cmt?' — "'+cmt+'"':''},
+    'High'
+  );
+
+  setTimeout(()=>{
+    if(s5){
+      s5.st='completed';
+      s5.done=new Date().toLocaleDateString('en-GB',{month:'short',day:'numeric'});
+      s5.info=${plan.label} revised by AI Planning Agent. Revised plan returned to CCO for review.;
+    }
+
+    if(s6){
+      s6.st='active';
+    }
+
+    toast(🤖 ${plan.label} revised — returned to Human Review,4000);
+    renderAll();
+  },1200);
+}
   addA('decision','Alice (CCO)',action,`${action.charAt(0).toUpperCase()+action.slice(1)} — ${plan.label} · ${ff(plan.cost)} · ${plan.emp.toLocaleString()} employees${cmt?' | Comment: "'+cmt+'"':''}`,'High');
   const msg={
     approved:`✅ Plan ${plan.id} APPROVED — Workflow advanced to Budget Approval (Step 7)`,
@@ -975,16 +1030,30 @@ function runDemo(){
     ()=>{nav('gaps');toast('① Capability Gaps: 8 gaps identified (3 critical)',2000)},
     ()=>{nav('recs');toast('② Priority Analysis: AI scores each gap — AML ranks #1',2200)},
     ()=>{nav('budget');toast('③ Generate Plans: AI proposes Plan A / B / C',2000)},
-    ()=>{selectPlan('B');toast('Selecting Plan B (Balanced) — AI Recommended',2200)},
-    ()=>{nav('workflow');toast('⑤ Workflow: Steps 1–5 auto-completed by AI agents',2000)},
-    ()=>{pickWF(6);toast('Step 6: Human Review gate — CCO must decide',2000)},
-    ()=>{nav('decisions');toast('④ Human Decision: CCO reviews Plan B trade-offs',2000)},
-    ()=>{const e=$('dc-cmt');if(e)e.value='Approved Plan B — balanced risk coverage. Proceed with vendor contracts.';},
+    ()=>{selectPlan('B');toast('④ Plan B selected — AI Recommended',2200)},
+    ()=>{nav('workflow');toast('⑤ AI Workflow: Steps 1–5 completed by AI agents',2000)},
+    ()=>{pickWF(6);toast('⑥ Human Review: CCO reviews AI recommendation',2000)},
+    ()=>{nav('decisions');toast('⑦ CCO modifies Plan B based on governance requirements',2000)},
+    ()=>{const e=$('dc-cmt');if(e)e.value='Increase AML priority and optimise training allocation.';},
+    ()=>{decide('modified')},
+    ()=>{toast('🤖 AI Planning Agent: Re-planning based on CCO feedback...',2500)},
+    ()=>{nav('decisions');toast('⑧ Revised Plan returned to CCO for review',2200)},
+    ()=>{const e=$('dc-cmt');if(e)e.value='Revised plan approved.';},
     ()=>{decide('approved')},
-    ()=>{toast('🎉 Demo complete! Dashboard KPIs & Audit History updated.',4000)},
+    ()=>{toast('🎉 Demo complete! AI → Human → AI → Human → Execution → Audit',4000)}
   ];
-  let i=0;const run=()=>{if(i<flow.length){flow[i]();i++;if(i<flow.length)setTimeout(run,2600);}};
-  toast('🎬 Demo: AI Orchestration Flow starting...',1500);setTimeout(run,800);
+
+  let i=0;
+  const run=()=>{
+    if(i<flow.length){
+      flow[i]();
+      i++;
+      if(i<flow.length)setTimeout(run,2600);
+    }
+  };
+
+  toast('🎬 Demo: AI Human-in-the-Loop Flow starting...',1500);
+  setTimeout(run,800);
 }
 
 /* ═══ INIT ═══ */
